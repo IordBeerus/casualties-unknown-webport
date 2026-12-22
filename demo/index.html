@@ -36,7 +36,7 @@
   var loading = document.querySelector("#loading");
   var frame = document.querySelector("#frame");
   var fill = document.querySelector("#fill");
-  function fail(message) { document.querySelector("#error").textContent = "Could not load the demo.\n" + message; }
+  function fail(message) { document.querySelector("#status").style.display = "none"; document.querySelector("#error").textContent = "Could not load the demo.\n" + message; }
 
   var channel = new BroadcastChannel("casualties-demo-load");
   channel.onmessage = function (event) {

@@ -37,12 +37,35 @@
   var loading = document.querySelector("#loading");
   var frame = document.querySelector("#frame");
   var fill = document.querySelector("#fill");
-  function fail(message) { document.querySelector("#error").textContent = "Could not load the demo.\n" + message; }
+  function fail(message) { document.querySelector("#status").style.display = "none"; document.querySelector("#error").textContent = "Could not load the demo.\n" + message; }
 
-  // The demo's Unity loader does new URL("StreamingAssets", document.URL). That fails with a blob URL.
+  // Change 1: the demo's Unity loader does new URL("StreamingAssets", document.URL). That fails with a blob URL.
   // Swap that unused value for an absolute URL of the same length, so the text can be patched in place.
   var OLD = 'streamingAssetsUrl: "StreamingAssets"';
   var NEW = 'streamingAssetsUrl: "https://ab.io/a"';
+
+  // Change 2: the demo shows the game in a 960x600 box in the middle of the page.
+  // Add a style and a script at the end of the demo page to make the game fill the whole window.
+  var FULLSCREEN = [
+    "<style>",
+    "  html, body { width: 100%; height: 100%; background: #000 !important; overflow: hidden; }",
+    "  #unity-container { position: fixed !important; inset: 0 !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; transform: none !important; }",
+    "  #unity-canvas { display: block; width: 100% !important; height: 100% !important; background: #000; }",
+    "  #unity-footer { position: fixed !important; right: 10px; bottom: 10px; z-index: 5; width: auto; height: auto; }",
+    "  #unity-fullscreen-button { float: none !important; }",
+    "</style>",
+    "<script>",
+    "  (function () {",
+    "    var canvas = document.querySelector('#unity-canvas');",
+    "    function fillCanvas() {",
+    "      canvas.style.setProperty('width', '100%', 'important');",
+    "      canvas.style.setProperty('height', '100%', 'important');",
+    "    }",
+    "    fillCanvas();",
+    "    window.addEventListener('resize', fillCanvas);",
+    "  })();",
+    "<" + "/script>"
+  ].join("\n");
 
   function bytesOf(text) {
     var out = new Uint8Array(text.length);
@@ -51,6 +74,13 @@
   }
   function findBytes(hay, needle) {
     outer: for (var i = 0; i <= hay.length - needle.length; i++) {
+      for (var j = 0; j < needle.length; j++) if (hay[i + j] !== needle[j]) continue outer;
+      return i;
+    }
+    return -1;
+  }
+  function findLastBytes(hay, needle) {
+    outer: for (var i = hay.length - needle.length; i >= 0; i--) {
       for (var j = 0; j < needle.length; j++) if (hay[i + j] !== needle[j]) continue outer;
       return i;
     }
@@ -66,6 +96,8 @@
       var info = await infoRes.json();
       var oldBytes = bytesOf(OLD);
       var newBytes = bytesOf(NEW);
+      var fullBytes = bytesOf(FULLSCREEN);
+      var bodyClose = bytesOf("</body>");
       var blobs = [];
       var loaded = 0;
       var patched = false;
@@ -82,17 +114,22 @@
           loaded += r.value.length;
           fill.style.width = Math.min(100, 100 * loaded / info.size) + "%";
         }
-        var part = await new Blob(chunks).arrayBuffer();
+        var part = new Uint8Array(await new Blob(chunks).arrayBuffer());
         chunks = null;
         if (!patched) {
-          var view = new Uint8Array(part);
-          var at = findBytes(view, oldBytes);
+          var at = findBytes(part, oldBytes);
           if (at >= 0) {
-            view.set(newBytes, at);
+            part.set(newBytes, at);
             patched = true;
           }
         }
-        blobs.push(new Blob([part], { type: "text/html" }));
+        if (i === info.parts.length - 1) {
+          var bodyAt = findLastBytes(part, bodyClose);
+          if (bodyAt < 0) throw new Error("Could not prepare the demo file.");
+          blobs.push(new Blob([part.subarray(0, bodyAt), fullBytes, part.subarray(bodyAt)], { type: "text/html" }));
+        } else {
+          blobs.push(new Blob([part], { type: "text/html" }));
+        }
         part = null;
       }
       if (!patched) throw new Error("Could not prepare the demo file.");
