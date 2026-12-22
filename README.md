@@ -13,7 +13,7 @@ You must explore, loot, craft, and keep your body alive while you go deeper.
 >
 > **Single-file page:** [`casualties-unknown.html`](casualties-unknown.html) — one HTML file you can save and open.
 >
-> **Demo single-file page:** [`casualties-unknown-demo.html`](casualties-unknown-demo.html) — the same idea for the demo copy.
+> **Demo single-file page:** [`casualties-unknown-demo.html`](casualties-unknown-V5.1-demo.html) — the same idea for the demo copy.
 
 This repo is an unofficial WebGL port of the game. It runs in a web browser and needs no install.
 
