@@ -1,0 +1,106 @@
+# Casualties: Unknown — Web port
+
+![Casualties: Unknown](TemplateData/loading.jpg)
+
+Casualties: Unknown is a hard cave-exploration survival game by **Orsoniks**, published by Oro Interactive.
+You are a test subject made from animal and human DNA.
+Your captors send you into a hostile alien cave to find lost cargo.
+You must explore, loot, craft, and keep your body alive while you go deeper.
+
+> **Play online:** https://iordbeerus.github.io/casualties-unknown-webport/
+
+This repo is an unofficial WebGL port of the game. It runs in a web browser and needs no install.
+
+## Credits
+
+- **Game:** Orsoniks — [Steam page](https://store.steampowered.com/app/4576490/Casualties_Unknown/)
+- **Publisher:** Oro Interactive
+- **Web port:** That Milkdud
+
+## How to play
+
+1. Open the link above in a modern desktop browser. WebGL 2 is required.
+2. Click the game so it has keyboard focus.
+3. The game loads a large data file, so the first load can take a short time. A loading bar shows the progress.
+4. Start with **Basic Training** on the main menu.
+
+### Your goal
+
+- Go down through the cave layers, one layer at a time.
+- Find the lost cargo at the bottom.
+- Survive. Every wound, broken bone, and infection can kill you.
+
+### Tips for your first run
+
+- Do the **Basic Training** course, then the **First Aid** course when you unlock it.
+- Bandage every wound early. Open the health panel to check your body.
+- Craft a canteen and bags for supplies before you go down.
+- Explore sideways before you go deeper.
+- Look at the ground and the water. Many dangers do not look dangerous.
+
+### Controls
+
+| Action | Key |
+| --- | --- |
+| Move | `A` / `D` |
+| Climb up, use a jetpack | `W` |
+| Crouch, climb down | `S` |
+| Jump | `Space` |
+| Swing your item (attack, dig, use) | Left mouse button |
+| Use items in the inventory, cancel | Right mouse button |
+| Throw or drop an item | `T` |
+| Switch hands | `Q` |
+| Go limp (ragdoll) | `X` |
+| Health panel | `R` |
+| Crafting menu | `C` |
+| Inventory | `Tab` |
+| Favourite an item | `F` |
+| Customize an item | `N` |
+| Show labels on nearby items | Hold `Left Ctrl` |
+| Game speed (normal, fast, super fast) | `1` / `2` / `3` |
+| Pause, or close the open menu | `Esc` |
+
+The game needs a keyboard and a mouse. It has no official controller support.
+
+## About this repo
+
+The game is a Unity WebGL build.
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The page that starts the game |
+| `Build/WebGLBuild.wasm` | The game code |
+| `Build/WebGLBuild.data` | The game data |
+| `Build/WebGLBuild.data.part0` – `part2` | The data file, split into 3 parts |
+| `Build/WebGLBuild.data.parts.json` | List of the data parts and the total size |
+| `Build/WebGLBuild.loader.js`, `Build/WebGLBuild.framework.js` | The Unity loader and support code |
+| `TemplateData/` | Loading images and the icon |
+
+### Why the data file is split
+
+The data file is 238 MB.
+GitHub blocks files over 100 MB, and GitHub Pages cannot serve Git LFS files.
+So the data file is split into 3 parts under 80 MB each.
+`index.html` joins the parts into one stream when Unity asks for the data file.
+The loading bar counts the bytes of all parts together.
+
+If you change the game build, run `split -b 80M -d -a 1 Build/WebGLBuild.data Build/WebGLBuild.data.part`, then update `Build/WebGLBuild.data.parts.json` and keep `index.html` in sync.
+
+### Run it on your computer
+
+A local web server is needed. Do not open `index.html` as a file.
+
+```sh
+cd WebGLBuild
+python -m http.server 8000
+```
+
+Then open http://127.0.0.1:8000/ in your browser.
+
+### Publish on GitHub Pages
+
+Push to the `main` branch. In the repo, open **Settings → Pages**, and set the source to **Deploy from a branch**, branch `main`, folder `/`.
+
+<p align="center">
+  <img src="TemplateData/loading-tall.jpg" alt="Casualties: Unknown key art" width="320">
+</p>
