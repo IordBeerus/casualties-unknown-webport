@@ -3,7 +3,10 @@
 Run from the repo root:  python tools/build-offline.py
 Output goes to dist/ (not tracked by git):
   dist/casualties-unknown-offline.html             main game, everything inside
-  dist/casualties-unknown-v5.1-demo-offline.html    demo copy, everything inside
+  dist/casualties-unknown-v5.1-demo-offline.html    demo (Beta Build), everything inside
+
+Use "python tools/build-offline.py main" or "python tools/build-offline.py demo"
+to build only one file.
 
 Upload the files to the GitHub Releases page (tag offline-1). GitHub blocks a
 single repo file over 100 MB, so the downloads live on the Releases page.
@@ -12,7 +15,6 @@ single repo file over 100 MB, so the downloads live on the Releases page.
 import base64
 import json
 import os
-import re
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -27,10 +29,36 @@ DEMO_BLOB_NEW = (
     b"  el.remove(); // free the base64 text after this"
 )
 
+DEMO_BLOB_HELPER = """  <script>
+    // Offline single-file version of the demo. All game files are inside this page,
+    // so it runs with no internet connection. Save this file and open it in a browser.
+    function __embeddedBlob(id, type) {
+      var el = document.getElementById(id);
+      var b64 = el.textContent;
+      el.remove(); // free the base64 text after this
+      var parts = [];
+      var CH = 4194304;
+      for (var i = 0; i < b64.length; i += CH) {
+        var bin = atob(b64.substring(i, i + CH));
+        var bytes = new Uint8Array(bin.length);
+        for (var j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
+        parts.push(bytes);
+      }
+      return URL.createObjectURL(new Blob(parts, { type: type }));
+    }
+  </script>
+"""
+
 
 def data_uri(path, mime):
     with open(path, "rb") as f:
         return "data:%s;base64,%s" % (mime, base64.b64encode(f.read()).decode("ascii"))
+
+
+def replace_once(text, old, new):
+    if text.count(old) != 1:
+        raise SystemExit("expected one copy of: " + old[:70])
+    return text.replace(old, new)
 
 
 def write_b64_file(out, path, chunk=3 * 1024 * 1024):
@@ -71,6 +99,27 @@ def write_b64_stream(out, paths, chunk=3 * 1024 * 1024):
         out.write(enc)
         total += len(enc)
     return total
+
+
+def write_embedded_blocks(out, build_dir):
+    for sid, name, mime in (
+        ("embedded-loader", "WebGLBuild.loader.js", "text/javascript"),
+        ("embedded-framework", "WebGLBuild.framework.js", "text/javascript"),
+        ("embedded-wasm", "WebGLBuild.wasm", "application/wasm"),
+    ):
+        out.write(('<script type="text/plain" id="%s">' % sid).encode("ascii"))
+        n = write_b64_file(out, os.path.join(build_dir, name))
+        out.write(b"</script>\n")
+        print(sid, "base64 bytes:", n, flush=True)
+
+
+def write_embedded_data(out, parts_info_path):
+    info = json.load(open(parts_info_path, "r", encoding="utf-8"))
+    out.write(b'<script type="text/plain" id="embedded-data">')
+    data_paths = [os.path.join(REPO, rel.replace("/", os.sep)) for rel in info["parts"]]
+    total = write_b64_stream(out, data_paths)
+    print("embedded-data base64 bytes:", total, flush=True)
+    out.write(b"</script>\n")
 
 
 def build_main():
@@ -154,79 +203,77 @@ def build_main():
 </html>
 """
     out_path = os.path.join(OUT, "casualties-unknown-offline.html")
-    parts_info_path = os.path.join(REPO, "Build", "WebGLBuild.data.parts.json")
-    import json
-    info = json.load(open(parts_info_path, "r", encoding="utf-8"))
     with open(out_path, "wb") as out:
         out.write(head.encode("utf-8"))
-        for sid, path, mime in (
-            ("embedded-loader", os.path.join(REPO, "Build", "WebGLBuild.loader.js"), "text/javascript"),
-            ("embedded-framework", os.path.join(REPO, "Build", "WebGLBuild.framework.js"), "text/javascript"),
-            ("embedded-wasm", os.path.join(REPO, "Build", "WebGLBuild.wasm"), "application/wasm"),
-        ):
-            out.write(('<script type="text/plain" id="%s">' % sid).encode("ascii"))
-            n = write_b64_file(out, path)
-            out.write(b"</script>\n")
-            print(sid, "base64 bytes:", n, flush=True)
-        out.write(b'<script type="text/plain" id="embedded-data">')
-        data_paths = [os.path.join(REPO, rel.replace("/", os.sep)) for rel in info["parts"]]
-        total = write_b64_stream(out, data_paths)
-        print("embedded-data base64 bytes:", total, flush=True)
-        out.write(b"</script>\n")
+        write_embedded_blocks(out, os.path.join(REPO, "Build"))
+        write_embedded_data(out, os.path.join(REPO, "Build", "WebGLBuild.data.parts.json"))
         out.write(tail.encode("utf-8"))
     print("main offline:", out_path, os.path.getsize(out_path), "bytes", flush=True)
 
 
-def fullscreen_snippet():
-    """Read the full-window snippet from the single-file demo page (one source)."""
-    src = open(os.path.join(REPO, "casualties-unknown-v5.1-demo.html"), "r", encoding="utf-8").read()
-    m = re.search(r'var FULLSCREEN = \[(.*?)\]\.join\("\\n"\);', src, re.S)
-    if not m:
-        raise SystemExit("could not find the FULLSCREEN snippet in casualties-unknown-v5.1-demo.html")
-    lines = []
-    for line in m.group(1).strip().splitlines():
-        line = line.strip().rstrip(",")
-        pieces = re.findall(r'"((?:[^"\\]|\\.)*)"', line)
-        if not pieces:
-            raise SystemExit("could not parse FULLSCREEN line: " + line)
-        lines.append("".join(json.loads('"%s"' % p) for p in pieces))
-    return ("\n".join(lines)).encode("utf-8")
-
-
 def build_demo():
-    parts_dir = os.path.join(REPO, "demo", "parts")
-    full = fullscreen_snippet()
-    body_close = b"</body>"
+    """Build the demo offline file from demo/index.html, its TemplateData and its Build files."""
+    demo = os.path.join(REPO, "demo")
+    td = os.path.join(demo, "TemplateData")
+    html = open(os.path.join(demo, "index.html"), "r", encoding="utf-8").read()
+
+    # Put the icon, style, font, background, logo and character inside the page.
+    css = open(os.path.join(td, "style.css"), "r", encoding="utf-8").read()
+    css = replace_once(css, 'url("dos.ttf")', 'url("%s")' % data_uri(os.path.join(td, "dos.ttf"), "font/ttf"))
+    css = replace_once(css, 'url("background.jpg")', 'url("%s")' % data_uri(os.path.join(td, "background.jpg"), "image/jpeg"))
+    html = replace_once(
+        html,
+        '  <link rel="stylesheet" href="TemplateData/style.css">',
+        "  <style>\n" + css.rstrip("\n") + "\n  </style>",
+    )
+    html = replace_once(
+        html,
+        '<link rel="icon" type="image/png" href="TemplateData/favicon.png">',
+        '<link rel="icon" type="image/png" href="%s">' % data_uri(os.path.join(td, "favicon.png"), "image/png"),
+    )
+    html = replace_once(html, 'src="TemplateData/logo.png"', 'src="%s"' % data_uri(os.path.join(td, "logo.png"), "image/png"))
+    html = replace_once(html, 'src="TemplateData/character.png"', 'src="%s"' % data_uri(os.path.join(td, "character.png"), "image/png"))
+
+    # The offline page does not fetch the split data parts from the web.
+    start = html.find("    // GitHub Pages rejects files over 100 MB.")
+    end_marker = "    // End of data parts wrapper.\n\n"
+    if start < 0 or html.count(end_marker) != 1:
+        raise SystemExit("could not find the data parts wrapper in demo/index.html")
+    end = html.find(end_marker)
+    if end < start:
+        raise SystemExit("could not find the end of the data parts wrapper in demo/index.html")
+    html = html[:start] + html[end + len(end_marker):]
+
+    # Use the embedded copies of the game files instead of web URLs.
+    html = replace_once(html, '      dataUrl: "Build/WebGLBuild.data",', '      dataUrl: __embeddedBlob("embedded-data", "application/octet-stream"),')
+    html = replace_once(html, '      frameworkUrl: "Build/WebGLBuild.framework.js",', '      frameworkUrl: __embeddedBlob("embedded-framework", "text/javascript"),')
+    html = replace_once(html, '      codeUrl: "Build/WebGLBuild.wasm",', '      codeUrl: __embeddedBlob("embedded-wasm", "application/wasm"),')
+    html = replace_once(html, '    script.src = "Build/WebGLBuild.loader.js";', '    script.src = __embeddedBlob("embedded-loader", "text/javascript");')
+
+    # Catch errors while the embedded files are decoded.
+    html = replace_once(
+        html,
+        "  <script>\n    var $ = function (id) { return document.getElementById(id); };",
+        "  <script>\n  try {\n    var $ = function (id) { return document.getElementById(id); };",
+    )
+    html = replace_once(
+        html,
+        "    document.body.appendChild(script);\n  </script>",
+        "    document.body.appendChild(script);\n  } catch (error) {\n    failed(error.message || String(error));\n  }\n  </script>",
+    )
+
+    # The embedded game files go in before the page script.
+    at = html.find("  <script>\n  try {")
+    if at < 0:
+        raise SystemExit("could not find the page script in demo/index.html")
+
     out_path = os.path.join(OUT, "casualties-unknown-v5.1-demo-offline.html")
     with open(out_path, "wb") as out:
-        # The __embeddedBlob helper sits near the start of part 0 (about 747 KB in).
-        # Patch it while copying.
-        with open(os.path.join(parts_dir, "demo.html.part0"), "rb") as f:
-            head = f.read(1024 * 1024)
-            if head.count(DEMO_BLOB_OLD) != 1:
-                raise SystemExit("could not find the __embeddedBlob helper in demo.html.part0")
-            out.write(head.replace(DEMO_BLOB_OLD, DEMO_BLOB_NEW))
-            while True:
-                buf = f.read(8 * 1024 * 1024)
-                if not buf:
-                    break
-                out.write(buf)
-        for i in (1, 2, 3):
-            with open(os.path.join(parts_dir, "demo.html.part%d" % i), "rb") as f:
-                while True:
-                    buf = f.read(8 * 1024 * 1024)
-                    if not buf:
-                        break
-                    out.write(buf)
-        with open(os.path.join(parts_dir, "demo.html.part4"), "rb") as f:
-            last = f.read()
-        at = last.rfind(body_close)
-        if at < 0:
-            raise SystemExit("no </body> in last part")
-        out.write(last[:at])
-        out.write(full)
-        out.write(last[at:])
-        print("fullscreen inserted at last part offset", at, flush=True)
+        out.write(html[:at].encode("utf-8"))
+        write_embedded_blocks(out, os.path.join(demo, "Build"))
+        write_embedded_data(out, os.path.join(demo, "Build", "WebGLBuild.data.parts.json"))
+        out.write(DEMO_BLOB_HELPER.encode("utf-8"))
+        out.write(html[at:].encode("utf-8"))
     print("demo offline:", out_path, os.path.getsize(out_path), "bytes", flush=True)
 
 

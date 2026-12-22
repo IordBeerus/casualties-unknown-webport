@@ -1,65 +1,159 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Casualties Unknown - Demo (Beta Build)</title>
-<link rel="icon" href="../TemplateData/favicon.png">
-<style>
-  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
-  #frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
-  #loading { position: fixed; inset: 0; z-index: 1; background: #000 url(../TemplateData/loading.jpg) center / cover no-repeat; color: #fff; font-family: monospace; transition: opacity .6s; }
-  @media (orientation: portrait) { #loading { background-image: url(../TemplateData/loading-tall.jpg); } }
-  #badge { position: absolute; left: 12px; top: 10px; padding: 2px 8px; border: 2px solid #fff; background: #000a; font: bold 14px monospace; letter-spacing: 2px; text-shadow: 1px 1px 2px #000; }
-  #credit { position: absolute; right: 12px; top: 10px; font: 14px monospace; text-align: right; text-shadow: 1px 1px 2px #000; }
-  #status { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(5% + 30px); width: max-content; max-width: 80%; padding: 6px 14px; background: #000a; text-align: center; text-shadow: 1px 1px 2px #000; }
-  #status p { margin: 0 0 6px; font: 14px monospace; }
-  #status small { display: block; color: #e6e6e6; font: 12px monospace; }
-  #bar { position: absolute; left: 20%; right: 20%; bottom: 5%; height: 10px; box-sizing: content-box; border: 2px solid #fff; padding: 2px; background: #000a; }
-  #fill { height: 100%; width: 0; background: #fff; transition: width .25s ease; }
-  #error { position: absolute; left: 0; right: 0; bottom: calc(5% + 90px); font: 16px monospace; text-align: center; white-space: pre-wrap; text-shadow: 1px 1px 2px #000; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Casualties: Unknown (Beta Build)</title>
+  <link rel="icon" type="image/png" href="TemplateData/favicon.png">
+  <link rel="stylesheet" href="TemplateData/style.css">
 </head>
 <body>
-<iframe id="frame" title="Casualties Unknown demo" allow="fullscreen; autoplay" allowfullscreen></iframe>
-<div id="loading">
-  <div id="badge">DEMO &mdash; BETA BUILD</div>
-  <div id="credit">Game by Orsoniks<br>Ported by That Milkdud</div>
-  <div id="status"><p>Loading the demo...</p><small>This downloads 400 MB. The first load takes a little while.</small></div>
-  <div id="bar"><div id="fill"></div></div>
-  <div id="error"></div>
-</div>
-<script>
-  // Demo copy of the single-file build (400 MB), stored in demo/parts/.
-  // GitHub blocks files over 100 MB, so the HTML file is split into 5 parts.
-  // sw.js joins the parts and serves the result at demo.html in this folder.
-  var loading = document.querySelector("#loading");
-  var frame = document.querySelector("#frame");
-  var fill = document.querySelector("#fill");
-  function fail(message) { document.querySelector("#status").style.display = "none"; document.querySelector("#error").textContent = "Could not load the demo.\n" + message; }
+  <div id="stage"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
 
-  var channel = new BroadcastChannel("casualties-demo-load");
-  channel.onmessage = function (event) {
-    if (event.data && event.data.error) fail(event.data.error);
-    else if (event.data && event.data.size) fill.style.width = Math.min(100, 100 * event.data.loaded / event.data.size) + "%";
-  };
+  <div id="loading">
+    <button id="fullscreen" type="button">Fullscreen</button>
+    <div id="title">
+      <img src="TemplateData/logo.png" alt="Casualties: Unknown">
+      <svg viewBox="-52 -104 1186 286" role="img" aria-label="Beta build"><rect x="-52" y="-104" width="1186" height="286" fill="#f0a63c"/><g fill="none" stroke="#0a0d08" stroke-width="26"><g transform="translate(0,0)"><path d="M13,130V-52"/><path d="M13,13H52.5A39.5,39.5 0 0 1 92,52.5V77.5A39.5,39.5 0 0 1 52.5,117H13"/></g><g transform="translate(131,0)"><path d="M13,65H92V52.5A39.5,39.5 0 0 0 13,52.5V77.5A39.5,39.5 0 0 0 52.5,117H92"/></g><g transform="translate(262,0)"><path d="M0,13H66"/><path d="M26,-52V77.5A39.5,39.5 0 0 0 65.5,117H79"/></g><g transform="translate(367,0)"><path d="M92,130V0"/><path d="M92,13H52.5A39.5,39.5 0 0 0 13,52.5V77.5A39.5,39.5 0 0 0 52.5,117H92"/></g><g transform="translate(558,0)"><path d="M13,130V-52"/><path d="M13,13H52.5A39.5,39.5 0 0 1 92,52.5V77.5A39.5,39.5 0 0 1 52.5,117H13"/></g><g transform="translate(689,0)"><path d="M13,0V77.5A39.5,39.5 0 0 0 52.5,117H92"/><path d="M92,0V130"/></g><g transform="translate(820,0)"><path d="M13,0V130"/><path d="M13,-52V-26"/></g><g transform="translate(872,0)"><path d="M0,-39H53"/><path d="M40,-52V130"/><path d="M0,117H79"/></g><g transform="translate(977,0)"><path d="M92,130V-52"/><path d="M92,13H52.5A39.5,39.5 0 0 0 13,52.5V77.5A39.5,39.5 0 0 0 52.5,117H92"/></g></g></svg>
+    </div>
+    <div id="progress">
+      <div id="track">
+        <img id="character" src="TemplateData/character.png" alt="">
+        <div id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div></div>
+      </div>
+      <div id="status"><span id="message">Downloading the game</span><span id="percent">0%</span></div>
+    </div>
+  </div>
+  <div id="notice" role="alert" hidden></div>
 
-  frame.onload = function () {
-    loading.style.opacity = 0;
-    setTimeout(function () { loading.remove(); frame.focus(); }, 600);
-  };
+  <script>
+    var $ = function (id) { return document.getElementById(id); };
+    var canvas = $("unity-canvas"), loading = $("loading"), notice = $("notice");
 
-  if (!("serviceWorker" in navigator)) {
-    fail("This browser does not support service workers, or the page is not on http/https.");
-  } else {
-    navigator.serviceWorker.register("sw.js", { scope: "./" }).then(function () {
-      return navigator.serviceWorker.ready;
-    }).then(function () {
-      frame.src = "demo.html";
-    }).catch(function (error) {
-      fail(error.message || String(error));
+    function showProgress(p) {
+      var n = Math.round(p * 100);
+      $("fill").style.width = n + "%";
+      $("character").style.left = n + "%";
+      $("character").style.transform = "translateX(-" + n + "%)";
+      $("bar").setAttribute("aria-valuenow", n);
+      $("percent").textContent = n + "%";
+      $("message").textContent = p < 0.9 ? "Downloading the game" : "Starting the game";
+    }
+
+    function showNotice(text, type) {
+      notice.textContent = text;
+      notice.hidden = false;
+      if (type !== "error") setTimeout(function () { notice.hidden = true; }, 5000);
+    }
+
+    function failed(reason) {
+      console.error(reason);
+      $("message").textContent = "The game could not start";
+      showNotice("The game could not start. Reload the page to try again. Details: " + reason, "error");
+    }
+
+    // Browsers only allow fullscreen after a click or key press, so the first click anywhere turns it on.
+    // F11 switches it off and on. Where the browser allows it, Esc stays with the game (hold Esc to leave).
+    function enterFullscreen() {
+      var root = document.documentElement;
+      if (document.fullscreenElement || !root.requestFullscreen) return;
+      root.requestFullscreen({ navigationUI: "hide" }).then(function () {
+        if (navigator.keyboard && navigator.keyboard.lock) return navigator.keyboard.lock(["Escape"]);
+      }).catch(function (e) { console.warn("Fullscreen was not allowed: " + e.message); });
+    }
+    function toggleFullscreen() {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else enterFullscreen();
+    }
+    document.addEventListener("click", function first(e) {
+      document.removeEventListener("click", first, true);
+      if (e.target !== $("fullscreen")) enterFullscreen();
+    }, true);
+    $("fullscreen").onclick = toggleFullscreen;
+    window.addEventListener("keydown", function (e) {
+      if (e.key !== "F11") return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!e.repeat) toggleFullscreen();
+    }, true);
+    document.addEventListener("fullscreenchange", function () {
+      var button = $("fullscreen"); // gone once the game has started
+      if (button) button.textContent = document.fullscreenElement ? "Exit fullscreen" : "Fullscreen";
     });
-  }
-</script>
+
+    var config = {
+      dataUrl: "Build/WebGLBuild.data",
+      frameworkUrl: "Build/WebGLBuild.framework.js",
+      codeUrl: "Build/WebGLBuild.wasm",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "Orsoniks",
+      productName: "CasualtiesUnknown",
+      productVersion: "5.1",
+      autoSyncPersistentDataPath: true, // keeps saves after the page is closed
+      showBanner: showNotice
+    };
+
+    // GitHub Pages rejects files over 100 MB. The data file is split into parts
+    // listed in Build/WebGLBuild.data.parts.json. This wrapper joins the parts
+    // into one stream when Unity asks for the data file.
+    var realFetch = window.fetch.bind(window);
+    var partsInfo = null;
+    function loadPartsInfo() {
+      if (!partsInfo) {
+        partsInfo = realFetch("Build/WebGLBuild.data.parts.json", { cache: "no-store" }).then(function (response) {
+          if (!response.ok) throw new Error("Could not read the data parts list (HTTP " + response.status + ").");
+          return response.json();
+        });
+      }
+      return partsInfo;
+    }
+    window.fetch = function (input, init) {
+      var url = typeof input === "string" ? input : (input && input.url) || "";
+      if (url !== config.dataUrl) return realFetch(input, init);
+      return loadPartsInfo().then(function (info) {
+        var part = 0;
+        var reader = null;
+        function nextPart(controller) {
+          if (reader) {
+            return reader.read().then(function (result) {
+              if (result.done) { reader = null; return nextPart(controller); }
+              controller.enqueue(result.value);
+            });
+          }
+          if (part >= info.parts.length) { controller.close(); return Promise.resolve(); }
+          var partUrl = "../" + info.parts[part++];
+          return realFetch(partUrl, { cache: "no-store" }).then(function (response) {
+            if (!response.ok) throw new Error("Could not load " + partUrl + " (HTTP " + response.status + ").");
+            reader = response.body.getReader();
+            return nextPart(controller);
+          });
+        }
+        var stream = new ReadableStream({
+          pull: function (controller) {
+            return nextPart(controller).catch(function (error) {
+              failed(error.message || String(error));
+              controller.error(error);
+            });
+          }
+        });
+        return new Response(stream, {
+          headers: { "Content-Type": "application/octet-stream", "Content-Length": String(info.size) }
+        });
+      });
+    };
+    // End of data parts wrapper.
+
+    var script = document.createElement("script");
+    script.src = "Build/WebGLBuild.loader.js";
+    script.onerror = function () { failed("the loader file is missing"); };
+    script.onload = function () {
+      createUnityInstance(canvas, config, showProgress).then(function () {
+        showProgress(1);
+        loading.classList.add("done");
+        setTimeout(function () { loading.remove(); canvas.focus(); }, 600);
+      }).catch(failed);
+    };
+    document.body.appendChild(script);
+  </script>
 </body>
 </html>

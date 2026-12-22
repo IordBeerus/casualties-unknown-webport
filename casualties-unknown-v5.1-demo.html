@@ -1,149 +1,165 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Casualties Unknown - Demo (Beta Build)</title>
-<link rel="icon" href="https://iordbeerus.github.io/casualties-unknown-webport/TemplateData/favicon.png">
-<style>
-  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
-  #frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #000; display: none; }
-  #loading { position: fixed; inset: 0; z-index: 1; background: #000 url(https://iordbeerus.github.io/casualties-unknown-webport/TemplateData/loading.jpg) center / cover no-repeat; color: #fff; font-family: monospace; transition: opacity .6s; }
-  @media (orientation: portrait) { #loading { background-image: url(https://iordbeerus.github.io/casualties-unknown-webport/TemplateData/loading-tall.jpg); } }
-  #badge { position: absolute; left: 12px; top: 10px; padding: 2px 8px; border: 2px solid #fff; background: #000a; font: bold 14px monospace; letter-spacing: 2px; text-shadow: 1px 1px 2px #000; }
-  #credit { position: absolute; right: 12px; top: 10px; font: 14px monospace; text-align: right; text-shadow: 1px 1px 2px #000; }
-  #status { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(5% + 30px); width: max-content; max-width: 80%; padding: 6px 14px; background: #000a; text-align: center; text-shadow: 1px 1px 2px #000; }
-  #status p { margin: 0 0 6px; font: 14px monospace; }
-  #status small { display: block; color: #e6e6e6; font: 12px monospace; }
-  #bar { position: absolute; left: 20%; right: 20%; bottom: 5%; height: 10px; box-sizing: content-box; border: 2px solid #fff; padding: 2px; background: #000a; }
-  #fill { height: 100%; width: 0; background: #fff; transition: width .25s ease; }
-  #error { position: absolute; left: 0; right: 0; bottom: calc(5% + 90px); font: 16px monospace; text-align: center; white-space: pre-wrap; text-shadow: 1px 1px 2px #000; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Casualties: Unknown (Beta Build)</title>
+  <link rel="icon" type="image/png" href="https://iordbeerus.github.io/casualties-unknown-webport/demo/TemplateData/favicon.png">
+  <link rel="stylesheet" href="https://iordbeerus.github.io/casualties-unknown-webport/demo/TemplateData/style.css">
+  <style>#notice { white-space: pre-line; overflow-wrap: anywhere; }</style>
 </head>
 <body>
-<iframe id="frame" title="Casualties Unknown demo" allow="fullscreen; autoplay" allowfullscreen></iframe>
-<div id="loading">
-  <div id="badge">DEMO &mdash; BETA BUILD</div>
-  <div id="credit">Game by Orsoniks<br>Ported by That Milkdud</div>
-  <div id="status"><p>Loading the demo...</p><small>This downloads 400 MB. The first load takes a little while.</small></div>
-  <div id="bar"><div id="fill"></div></div>
-  <div id="error"></div>
-</div>
-<script>
-  // Single-file page for the demo copy (Beta Build). Save this file and open it.
-  // The demo HTML (400 MB) stays in the public GitHub repo as 5 split parts.
-  // This page joins the parts in the browser and shows the result in the frame.
-  var BASE = "https://iordbeerus.github.io/casualties-unknown-webport/";
-  var loading = document.querySelector("#loading");
-  var frame = document.querySelector("#frame");
-  var fill = document.querySelector("#fill");
-  function fail(message) { document.querySelector("#status").style.display = "none"; document.querySelector("#error").textContent = "Could not load the demo.\n" + message + "\nIf the page was opened from Google Drive on a Chromebook, play online instead:\n" + BASE + "demo/" + "\nOr download the offline copy (needs no internet):\n" + "https://github.com/IordBeerus/casualties-unknown-webport/releases/download/offline-1/casualties-unknown-v5.1-demo-offline.html"; }
+  <div id="stage"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
 
-  // Change 1: the demo's Unity loader does new URL("StreamingAssets", document.URL). That fails with a blob URL.
-  // Swap that unused value for an absolute URL of the same length, so the text can be patched in place.
-  var OLD = 'streamingAssetsUrl: "StreamingAssets"';
-  var NEW = 'streamingAssetsUrl: "https://ab.io/a"';
+  <div id="loading">
+    <button id="fullscreen" type="button">Fullscreen</button>
+    <div id="title">
+      <img src="https://iordbeerus.github.io/casualties-unknown-webport/demo/TemplateData/logo.png" alt="Casualties: Unknown">
+      <svg viewBox="-52 -104 1186 286" role="img" aria-label="Beta build"><rect x="-52" y="-104" width="1186" height="286" fill="#f0a63c"/><g fill="none" stroke="#0a0d08" stroke-width="26"><g transform="translate(0,0)"><path d="M13,130V-52"/><path d="M13,13H52.5A39.5,39.5 0 0 1 92,52.5V77.5A39.5,39.5 0 0 1 52.5,117H13"/></g><g transform="translate(131,0)"><path d="M13,65H92V52.5A39.5,39.5 0 0 0 13,52.5V77.5A39.5,39.5 0 0 0 52.5,117H92"/></g><g transform="translate(262,0)"><path d="M0,13H66"/><path d="M26,-52V77.5A39.5,39.5 0 0 0 65.5,117H79"/></g><g transform="translate(367,0)"><path d="M92,130V0"/><path d="M92,13H52.5A39.5,39.5 0 0 0 13,52.5V77.5A39.5,39.5 0 0 0 52.5,117H92"/></g><g transform="translate(558,0)"><path d="M13,130V-52"/><path d="M13,13H52.5A39.5,39.5 0 0 1 92,52.5V77.5A39.5,39.5 0 0 1 52.5,117H13"/></g><g transform="translate(689,0)"><path d="M13,0V77.5A39.5,39.5 0 0 0 52.5,117H92"/><path d="M92,0V130"/></g><g transform="translate(820,0)"><path d="M13,0V130"/><path d="M13,-52V-26"/></g><g transform="translate(872,0)"><path d="M0,-39H53"/><path d="M40,-52V130"/><path d="M0,117H79"/></g><g transform="translate(977,0)"><path d="M92,130V-52"/><path d="M92,13H52.5A39.5,39.5 0 0 0 13,52.5V77.5A39.5,39.5 0 0 0 52.5,117H92"/></g></g></svg>
+    </div>
+    <div id="progress">
+      <div id="track">
+        <img id="character" src="https://iordbeerus.github.io/casualties-unknown-webport/demo/TemplateData/character.png" alt="">
+        <div id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div></div>
+      </div>
+      <div id="status"><span id="message">Downloading the game</span><span id="percent">0%</span></div>
+    </div>
+  </div>
+  <div id="notice" role="alert" hidden></div>
 
-  // Change 2: the demo shows the game in a 960x600 box in the middle of the page.
-  // Add a style and a script at the end of the demo page to make the game fill the whole window.
-  var FULLSCREEN = [
-    "<style>",
-    "  html, body { width: 100%; height: 100%; background: #000 !important; overflow: hidden; }",
-    "  #unity-container { position: fixed !important; inset: 0 !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; transform: none !important; }",
-    "  #unity-canvas { display: block; width: 100% !important; height: 100% !important; background: #000; }",
-    "  #unity-footer { position: fixed !important; right: 10px; bottom: 10px; z-index: 5; width: auto; height: auto; }",
-    "  #unity-fullscreen-button { float: none !important; }",
-    "</style>",
-    "<script>",
-    "  (function () {",
-    "    var canvas = document.querySelector('#unity-canvas');",
-    "    function fillCanvas() {",
-    "      canvas.style.setProperty('width', '100%', 'important');",
-    "      canvas.style.setProperty('height', '100%', 'important');",
-    "    }",
-    "    fillCanvas();",
-    "    window.addEventListener('resize', fillCanvas);",
-    "  })();",
-    "<" + "/script>"
-  ].join("\n");
+  <script>
+    // Single-file page for the demo (Beta Build). The demo game files stay in the public
+    // GitHub repo, served by GitHub Pages. This page loads them and joins the split data parts.
+    var BASE = "https://iordbeerus.github.io/casualties-unknown-webport/";
+    var OFFLINE = "https://github.com/IordBeerus/casualties-unknown-webport/releases/download/offline-1/casualties-unknown-v5.1-demo-offline.html";
 
-  function bytesOf(text) {
-    var out = new Uint8Array(text.length);
-    for (var i = 0; i < text.length; i++) out[i] = text.charCodeAt(i);
-    return out;
-  }
-  function findBytes(hay, needle) {
-    outer: for (var i = 0; i <= hay.length - needle.length; i++) {
-      for (var j = 0; j < needle.length; j++) if (hay[i + j] !== needle[j]) continue outer;
-      return i;
+    var $ = function (id) { return document.getElementById(id); };
+    var canvas = $("unity-canvas"), loading = $("loading"), notice = $("notice");
+
+    function showProgress(p) {
+      var n = Math.round(p * 100);
+      $("fill").style.width = n + "%";
+      $("character").style.left = n + "%";
+      $("character").style.transform = "translateX(-" + n + "%)";
+      $("bar").setAttribute("aria-valuenow", n);
+      $("percent").textContent = n + "%";
+      $("message").textContent = p < 0.9 ? "Downloading the game" : "Starting the game";
     }
-    return -1;
-  }
-  function findLastBytes(hay, needle) {
-    outer: for (var i = hay.length - needle.length; i >= 0; i--) {
-      for (var j = 0; j < needle.length; j++) if (hay[i + j] !== needle[j]) continue outer;
-      return i;
-    }
-    return -1;
-  }
 
-  (async function () {
-    try {
-      if (!window.fetch || !window.Blob) throw new Error("This browser is too old.");
-      if (OLD.length !== NEW.length) throw new Error("Patch length mismatch.");
-      var infoRes = await fetch(BASE + "demo/parts.json", { cache: "no-store" });
-      if (!infoRes.ok) throw new Error("Could not read the parts list (HTTP " + infoRes.status + ").");
-      var info = await infoRes.json();
-      var oldBytes = bytesOf(OLD);
-      var newBytes = bytesOf(NEW);
-      var fullBytes = bytesOf(FULLSCREEN);
-      var bodyClose = bytesOf("</body>");
-      var blobs = [];
-      var loaded = 0;
-      var patched = false;
-      for (var i = 0; i < info.parts.length; i++) {
-        var url = BASE + info.parts[i];
-        var res = await fetch(url, { cache: "no-store" });
-        if (!res.ok) throw new Error("Could not load " + url + " (HTTP " + res.status + ").");
-        var reader = res.body.getReader();
-        var chunks = [];
-        for (;;) {
-          var r = await reader.read();
-          if (r.done) break;
-          chunks.push(r.value);
-          loaded += r.value.length;
-          fill.style.width = Math.min(100, 100 * loaded / info.size) + "%";
-        }
-        var part = new Uint8Array(await new Blob(chunks).arrayBuffer());
-        chunks = null;
-        if (!patched) {
-          var at = findBytes(part, oldBytes);
-          if (at >= 0) {
-            part.set(newBytes, at);
-            patched = true;
-          }
-        }
-        if (i === info.parts.length - 1) {
-          var bodyAt = findLastBytes(part, bodyClose);
-          if (bodyAt < 0) throw new Error("Could not prepare the demo file.");
-          blobs.push(new Blob([part.subarray(0, bodyAt), fullBytes, part.subarray(bodyAt)], { type: "text/html" }));
-        } else {
-          blobs.push(new Blob([part], { type: "text/html" }));
-        }
-        part = null;
+    function showNotice(text, type) {
+      notice.textContent = text;
+      notice.hidden = false;
+      if (type !== "error") setTimeout(function () { notice.hidden = true; }, 5000);
+    }
+
+    function failed(reason) {
+      console.error(reason);
+      $("message").textContent = "The game could not start";
+      showNotice("The game could not start. Details: " + reason + "\nIf the page was opened from Google Drive on a Chromebook, play online instead:\n" + BASE + "demo/\nOr download the offline copy (needs no internet):\n" + OFFLINE, "error");
+    }
+
+    // Browsers only allow fullscreen after a click or key press, so the first click anywhere turns it on.
+    // F11 switches it off and on. Where the browser allows it, Esc stays with the game (hold Esc to leave).
+    function enterFullscreen() {
+      var root = document.documentElement;
+      if (document.fullscreenElement || !root.requestFullscreen) return;
+      root.requestFullscreen({ navigationUI: "hide" }).then(function () {
+        if (navigator.keyboard && navigator.keyboard.lock) return navigator.keyboard.lock(["Escape"]);
+      }).catch(function (e) { console.warn("Fullscreen was not allowed: " + e.message); });
+    }
+    function toggleFullscreen() {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else enterFullscreen();
+    }
+    document.addEventListener("click", function first(e) {
+      document.removeEventListener("click", first, true);
+      if (e.target !== $("fullscreen")) enterFullscreen();
+    }, true);
+    $("fullscreen").onclick = toggleFullscreen;
+    window.addEventListener("keydown", function (e) {
+      if (e.key !== "F11") return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!e.repeat) toggleFullscreen();
+    }, true);
+    document.addEventListener("fullscreenchange", function () {
+      var button = $("fullscreen"); // gone once the game has started
+      if (button) button.textContent = document.fullscreenElement ? "Exit fullscreen" : "Fullscreen";
+    });
+
+    var config = {
+      dataUrl: BASE + "demo/Build/WebGLBuild.data",
+      frameworkUrl: BASE + "demo/Build/WebGLBuild.framework.js",
+      codeUrl: BASE + "demo/Build/WebGLBuild.wasm",
+      streamingAssetsUrl: BASE + "demo/StreamingAssets",
+      companyName: "Orsoniks",
+      productName: "CasualtiesUnknown",
+      productVersion: "5.1",
+      autoSyncPersistentDataPath: true, // keeps saves after the page is closed
+      showBanner: showNotice
+    };
+
+    // GitHub Pages rejects files over 100 MB. The data file is split into parts
+    // listed in demo/Build/WebGLBuild.data.parts.json. This wrapper joins the parts
+    // into one stream when Unity asks for the data file.
+    var realFetch = window.fetch.bind(window);
+    var partsInfo = null;
+    function loadPartsInfo() {
+      if (!partsInfo) {
+        partsInfo = realFetch(BASE + "demo/Build/WebGLBuild.data.parts.json", { cache: "no-store" }).then(function (response) {
+          if (!response.ok) throw new Error("Could not read the data parts list (HTTP " + response.status + ").");
+          return response.json();
+        });
       }
-      if (!patched) throw new Error("Could not prepare the demo file.");
-      var blobUrl = URL.createObjectURL(new Blob(blobs, { type: "text/html" }));
-      frame.onload = function () {
-        loading.style.opacity = 0;
-        setTimeout(function () { loading.remove(); frame.focus(); }, 600);
-      };
-      frame.style.display = "block";
-      frame.src = blobUrl;
-    } catch (error) {
-      fail(error.message || String(error));
+      return partsInfo;
     }
-  })();
-</script>
+    window.fetch = function (input, init) {
+      var url = typeof input === "string" ? input : (input && input.url) || "";
+      if (url !== config.dataUrl) return realFetch(input, init);
+      return loadPartsInfo().then(function (info) {
+        var part = 0;
+        var reader = null;
+        function nextPart(controller) {
+          if (reader) {
+            return reader.read().then(function (result) {
+              if (result.done) { reader = null; return nextPart(controller); }
+              controller.enqueue(result.value);
+            });
+          }
+          if (part >= info.parts.length) { controller.close(); return Promise.resolve(); }
+          var partUrl = BASE + info.parts[part++];
+          return realFetch(partUrl, { cache: "no-store" }).then(function (response) {
+            if (!response.ok) throw new Error("Could not load " + partUrl + " (HTTP " + response.status + ").");
+            reader = response.body.getReader();
+            return nextPart(controller);
+          });
+        }
+        var stream = new ReadableStream({
+          pull: function (controller) {
+            return nextPart(controller).catch(function (error) {
+              failed(error.message || String(error));
+              controller.error(error);
+            });
+          }
+        });
+        return new Response(stream, {
+          headers: { "Content-Type": "application/octet-stream", "Content-Length": String(info.size) }
+        });
+      });
+    };
+
+    // Load the Unity loader from the repo, then start the game.
+    var script = document.createElement("script");
+    script.src = BASE + "demo/Build/WebGLBuild.loader.js";
+    script.onerror = function () { failed("the loader file is missing. Check your internet connection."); };
+    script.onload = function () {
+      createUnityInstance(canvas, config, showProgress).then(function () {
+        showProgress(1);
+        loading.classList.add("done");
+        setTimeout(function () { loading.remove(); canvas.focus(); }, 600);
+      }).catch(failed);
+    };
+    document.body.appendChild(script);
+  </script>
 </body>
 </html>

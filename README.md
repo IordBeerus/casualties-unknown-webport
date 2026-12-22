@@ -17,7 +17,7 @@ You must explore, loot, craft, and keep your body alive while you go deeper.
 >
 > **Offline download, main game:** [`casualties-unknown-offline.html`](https://github.com/IordBeerus/casualties-unknown-webport/releases/download/offline-1/casualties-unknown-offline.html) (385 MB) — the whole main game in one HTML file. Needs no internet.
 >
-> **Offline download, demo:** [`casualties-unknown-v5.1-demo-offline.html`](https://github.com/IordBeerus/casualties-unknown-webport/releases/download/offline-1/casualties-unknown-v5.1-demo-offline.html) (402 MB) — the whole demo in one HTML file. Needs no internet.
+> **Offline download, demo:** [`casualties-unknown-v5.1-demo-offline.html`](https://github.com/IordBeerus/casualties-unknown-webport/releases/download/offline-1/casualties-unknown-v5.1-demo-offline.html) (296 MB) — the whole demo in one HTML file. Needs no internet.
 
 The small single-file pages load the game files from this repo on GitHub Pages, so they need an internet connection.
 The offline downloads have every game file inside the HTML, so they run with no internet connection. Download the file, then open it from your Downloads folder.
@@ -91,8 +91,10 @@ The game is a Unity WebGL build.
 | `Build/WebGLBuild.loader.js`, `Build/WebGLBuild.framework.js` | The Unity loader and support code |
 | `TemplateData/` | Loading images and the icon |
 | `casualties-unknown.html` | Single-file page. It has the page code inside and loads the game files from this repo |
-| `casualties-unknown-v5.1-demo.html` | Single-file page for the demo. It joins the demo parts from this repo and runs the demo |
-| `demo/index.html`, `demo/parts/`, `demo/parts.json` | Launcher for the demo copy (Beta Build). It joins the 5 parts into one page and shows it |
+| `casualties-unknown-v5.1-demo.html` | Single-file page for the demo. It has the page code inside and loads the demo files from this repo |
+| `demo/index.html` | The page that starts the demo (Beta Build) |
+| `demo/Build/` | Demo game files: loader, wasm, framework, and the data file split into 3 parts listed in `WebGLBuild.data.parts.json` |
+| `demo/TemplateData/` | Demo loading screen images, font, style and icon |
 | `tools/build-offline.py` | Builds the two offline single-file HTML pages into `dist/` |
 
 ### Offline single-file downloads
@@ -103,25 +105,25 @@ They are on the [Releases page](https://github.com/IordBeerus/casualties-unknown
 To rebuild both files from the repo files, run `python tools/build-offline.py` from the repo root.
 It writes the two files into `dist/` (not tracked by git).
 The main game offline file is built from `Build/` and `TemplateData/`.
-The demo offline file is built from `demo/parts/`, with the full-window change added.
+The demo offline file is built from `demo/index.html`, `demo/Build/` and `demo/TemplateData/`.
 After a rebuild, upload the two files to the Releases page (tag `offline-1`).
 
 ### Why the data file is split
 
-The data file is 238 MB.
+The main game data file is 238 MB. The demo data file is 182 MB.
 GitHub blocks files over 100 MB, and GitHub Pages cannot serve Git LFS files.
-So the data file is split into 3 parts under 80 MB each.
-`index.html` joins the parts into one stream when Unity asks for the data file.
+So each data file is split into 3 parts under 80 MB.
+`index.html` and `demo/index.html` join the parts into one stream when Unity asks for the data file.
 The loading bar counts the bytes of all parts together.
 
-If you change the game build, run `split -b 80M -d -a 1 Build/WebGLBuild.data Build/WebGLBuild.data.part`, then update `Build/WebGLBuild.data.parts.json` and keep `index.html` in sync.
+If you change a game build, run `split -b 80M -d -a 1 WebGLBuild.data WebGLBuild.data.part`, then update the `WebGLBuild.data.parts.json` file next to it and keep the page in sync.
 
 ### Demo copy (Beta Build)
 
-The demo is one self-contained HTML file of 400 MB, from `CasualtiesUnknown-SingleFile (Beta Build Fixed).html`.
-It is too big for one GitHub file, so it is split into 5 parts under 80 MB in `demo/parts/`.
-The page `demo/index.html` joins the parts in your browser and shows the result.
-The first load takes longer than the main game because it downloads 400 MB.
+The demo is a Unity WebGL build (Beta Build, version 5.1), with its files in `demo/Build/` and `demo/TemplateData/`.
+The data file is split into 3 parts under 80 MB in `demo/Build/`.
+The page `demo/index.html` joins the parts when Unity asks for the data file.
+The first load can take a little while because it downloads about 220 MB.
 
 ### Run it on your computer
 
