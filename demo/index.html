@@ -8,17 +8,27 @@
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   #frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
-  #loading { position: fixed; inset: 0; z-index: 1; background: #000 url(../TemplateData/loading.jpg) center / cover no-repeat; transition: opacity .6s; }
+  #loading { position: fixed; inset: 0; z-index: 1; background: #000 url(../TemplateData/loading.jpg) center / cover no-repeat; color: #fff; font-family: monospace; transition: opacity .6s; }
   @media (orientation: portrait) { #loading { background-image: url(../TemplateData/loading-tall.jpg); } }
-  #bar { position: absolute; left: 20%; right: 20%; bottom: 5%; height: 10px; border: 2px solid #fff; padding: 2px; background: #000a; }
-  #fill { height: 100%; width: 0; background: #fff; }
-  #error { position: absolute; left: 0; right: 0; bottom: 10%; color: #fff; font: 16px monospace; text-align: center; white-space: pre-wrap; }
-  #credit { position: absolute; right: 12px; top: 10px; color: #fff; font: 14px monospace; text-align: right; text-shadow: 1px 1px 2px #000; }
+  #badge { position: absolute; left: 12px; top: 10px; padding: 2px 8px; border: 2px solid #fff; background: #000a; font: bold 14px monospace; letter-spacing: 2px; text-shadow: 1px 1px 2px #000; }
+  #credit { position: absolute; right: 12px; top: 10px; font: 14px monospace; text-align: right; text-shadow: 1px 1px 2px #000; }
+  #status { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(5% + 30px); width: max-content; max-width: 80%; padding: 6px 14px; background: #000a; text-align: center; text-shadow: 1px 1px 2px #000; }
+  #status p { margin: 0 0 6px; font: 14px monospace; }
+  #status small { display: block; color: #e6e6e6; font: 12px monospace; }
+  #bar { position: absolute; left: 20%; right: 20%; bottom: 5%; height: 10px; box-sizing: content-box; border: 2px solid #fff; padding: 2px; background: #000a; }
+  #fill { height: 100%; width: 0; background: #fff; transition: width .25s ease; }
+  #error { position: absolute; left: 0; right: 0; bottom: calc(5% + 90px); font: 16px monospace; text-align: center; white-space: pre-wrap; text-shadow: 1px 1px 2px #000; }
 </style>
 </head>
 <body>
 <iframe id="frame" title="Casualties Unknown demo" allow="fullscreen; autoplay" allowfullscreen></iframe>
-<div id="loading"><div id="bar"><div id="fill"></div></div><div id="error"></div><div id="credit">Demo (Beta Build)<br>Game by Orsoniks<br>Ported by That Milkdud</div></div>
+<div id="loading">
+  <div id="badge">DEMO &mdash; BETA BUILD</div>
+  <div id="credit">Game by Orsoniks<br>Ported by That Milkdud</div>
+  <div id="status"><p>Loading the demo...</p><small>This downloads 400 MB. The first load takes a little while.</small></div>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="error"></div>
+</div>
 <script>
   // Demo copy of the single-file build (400 MB), stored in demo/parts/.
   // GitHub blocks files over 100 MB, so the HTML file is split into 5 parts.
