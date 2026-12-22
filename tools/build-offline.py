@@ -20,34 +20,31 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(REPO, "dist")
 
-# The demo page's __embeddedBlob helper is patched to drop the big base64 text
-# nodes as soon as they are decoded. That frees memory on Chromebooks.
-DEMO_BLOB_OLD = b"  var b64 = document.getElementById(id).textContent;"
-DEMO_BLOB_NEW = (
-    b"  var el = document.getElementById(id);\n"
-    b"  var b64 = el.textContent;\n"
-    b"  el.remove(); // free the base64 text after this"
-)
+# Shared by both offline pages: decode one embedded base64 block and free its text node.
+BLOB_HELPER_LINES = [
+    "function __embeddedBlob(id, type) {",
+    "  var el = document.getElementById(id);",
+    "  var b64 = el.textContent;",
+    "  el.remove(); // free the base64 text after this",
+    "  var parts = [];",
+    "  var CH = 4194304;",
+    "  for (var i = 0; i < b64.length; i += CH) {",
+    "    var bin = atob(b64.substring(i, i + CH));",
+    "    var bytes = new Uint8Array(bin.length);",
+    "    for (var j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);",
+    "    parts.push(bytes);",
+    "  }",
+    "  return URL.createObjectURL(new Blob(parts, { type: type }));",
+    "}",
+]
 
-DEMO_BLOB_HELPER = """  <script>
-    // Offline single-file version of the demo. All game files are inside this page,
-    // so it runs with no internet connection. Save this file and open it in a browser.
-    function __embeddedBlob(id, type) {
-      var el = document.getElementById(id);
-      var b64 = el.textContent;
-      el.remove(); // free the base64 text after this
-      var parts = [];
-      var CH = 4194304;
-      for (var i = 0; i < b64.length; i += CH) {
-        var bin = atob(b64.substring(i, i + CH));
-        var bytes = new Uint8Array(bin.length);
-        for (var j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
-        parts.push(bytes);
-      }
-      return URL.createObjectURL(new Blob(parts, { type: type }));
-    }
-  </script>
-"""
+DEMO_BLOB_HELPER = (
+    "  <script>\n"
+    "    // Offline single-file version of the demo. All game files are inside this page,\n"
+    "    // so it runs with no internet connection. Save this file and open it in a browser.\n"
+    + "".join("    " + line + "\n" for line in BLOB_HELPER_LINES)
+    + "  </script>\n"
+)
 
 
 def data_uri(path, mime):
@@ -148,22 +145,10 @@ def build_main():
 <script>
   // Offline single-file version of the port. All game files are inside this page,
   // so it runs with no internet connection. Save this file and open it in a browser.
-  function __embeddedBlob(id, type) {
-    var el = document.getElementById(id);
-    var b64 = el.textContent;
-    el.remove(); // free the base64 text after this
-    var parts = [];
-    var CH = 4194304;
-    for (var i = 0; i < b64.length; i += CH) {
-      var bin = atob(b64.substring(i, i + CH));
-      var bytes = new Uint8Array(bin.length);
-      for (var j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
-      parts.push(bytes);
-    }
-    return URL.createObjectURL(new Blob(parts, { type: type }));
-  }
+__BLOB_HELPER__
 </script>
 """
+    head = head.replace("__BLOB_HELPER__", "\n".join("  " + line for line in BLOB_HELPER_LINES))
     head = head.replace("__FAVICON__", data_uri(os.path.join(REPO, "TemplateData", "favicon.png"), "image/png"))
     head = head.replace("__LOADING_TALL__", data_uri(os.path.join(REPO, "TemplateData", "loading-tall.jpg"), "image/jpeg"))
     head = head.replace("__LOADING__", data_uri(os.path.join(REPO, "TemplateData", "loading.jpg"), "image/jpeg"))

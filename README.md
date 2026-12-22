@@ -113,7 +113,7 @@ After a rebuild, upload the two files to the Releases page (tag `offline-1`).
 The main game data file is 238 MB. The demo data file is 182 MB.
 GitHub blocks files over 100 MB, and GitHub Pages cannot serve Git LFS files.
 So each data file is split into 3 parts under 80 MB.
-`index.html` and `demo/index.html` join the parts into one stream when Unity asks for the data file.
+`index.html`, `casualties-unknown.html`, `demo/index.html` and `casualties-unknown-v5.1-demo.html` join the parts into one stream when Unity asks for the data file.
 The loading bar counts the bytes of all parts together.
 
 If you change a game build, run `split -b 80M -d -a 1 WebGLBuild.data WebGLBuild.data.part`, then update the `WebGLBuild.data.parts.json` file next to it and keep the page in sync.
@@ -130,11 +130,11 @@ The first load can take a little while because it downloads about 220 MB.
 A local web server is needed. Do not open `index.html` as a file.
 
 ```sh
-cd WebGLBuild
+cd casualties-unknown-webport
 python -m http.server 8000
 ```
 
-Then open http://127.0.0.1:8000/ in your browser.
+Then open http://127.0.0.1:8000/ in your browser. The demo is at http://127.0.0.1:8000/demo/.
 
 ### Publish on GitHub Pages
 
