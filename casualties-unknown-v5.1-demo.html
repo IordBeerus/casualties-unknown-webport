@@ -37,7 +37,7 @@
   var loading = document.querySelector("#loading");
   var frame = document.querySelector("#frame");
   var fill = document.querySelector("#fill");
-  function fail(message) { document.querySelector("#status").style.display = "none"; document.querySelector("#error").textContent = "Could not load the demo.\n" + message + "\nIf the page was opened from Google Drive on a Chromebook, play online instead:\n" + BASE + "demo/"; }
+  function fail(message) { document.querySelector("#status").style.display = "none"; document.querySelector("#error").textContent = "Could not load the demo.\n" + message + "\nIf the page was opened from Google Drive on a Chromebook, play online instead:\n" + BASE + "demo/" + "\nOr download the offline copy (needs no internet):\n" + "https://github.com/IordBeerus/casualties-unknown-webport/releases/download/offline-1/casualties-unknown-v5.1-demo-offline.html"; }
 
   // Change 1: the demo's Unity loader does new URL("StreamingAssets", document.URL). That fails with a blob URL.
   // Swap that unused value for an absolute URL of the same length, so the text can be patched in place.

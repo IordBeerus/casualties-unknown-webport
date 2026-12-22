@@ -93,13 +93,18 @@ The game is a Unity WebGL build.
 | `casualties-unknown.html` | Single-file page. It has the page code inside and loads the game files from this repo |
 | `casualties-unknown-v5.1-demo.html` | Single-file page for the demo. It joins the demo parts from this repo and runs the demo |
 | `demo/index.html`, `demo/parts/`, `demo/parts.json` | Launcher for the demo copy (Beta Build). It joins the 5 parts into one page and shows it |
+| `tools/build-offline.py` | Builds the two offline single-file HTML pages into `dist/` |
 
 ### Offline single-file downloads
 
 The main game offline file and the demo offline file contain the entire game in one HTML file each.
 They are on the [Releases page](https://github.com/IordBeerus/casualties-unknown-webport/releases/tag/offline-1), because GitHub blocks a single repo file over 100 MB, and release files can be larger.
-The main game offline file is built from the files in `Build/` and `TemplateData/`.
+
+To rebuild both files from the repo files, run `python tools/build-offline.py` from the repo root.
+It writes the two files into `dist/` (not tracked by git).
+The main game offline file is built from `Build/` and `TemplateData/`.
 The demo offline file is built from `demo/parts/`, with the full-window change added.
+After a rebuild, upload the two files to the Releases page (tag `offline-1`).
 
 ### Why the data file is split
 
