@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casualties Unknown - Demo (Beta Build)</title>
+<link rel="icon" href="../TemplateData/favicon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+  #loading { position: fixed; inset: 0; z-index: 1; background: #000 url(../TemplateData/loading.jpg) center / cover no-repeat; transition: opacity .6s; }
+  @media (orientation: portrait) { #loading { background-image: url(../TemplateData/loading-tall.jpg); } }
+  #bar { position: absolute; left: 20%; right: 20%; bottom: 5%; height: 10px; border: 2px solid #fff; padding: 2px; background: #000a; }
+  #fill { height: 100%; width: 0; background: #fff; }
+  #error { position: absolute; left: 0; right: 0; bottom: 10%; color: #fff; font: 16px monospace; text-align: center; white-space: pre-wrap; }
+  #credit { position: absolute; right: 12px; top: 10px; color: #fff; font: 14px monospace; text-align: right; text-shadow: 1px 1px 2px #000; }
+</style>
+</head>
+<body>
+<iframe id="frame" title="Casualties Unknown demo" allow="fullscreen; autoplay" allowfullscreen></iframe>
+<div id="loading"><div id="bar"><div id="fill"></div></div><div id="error"></div><div id="credit">Demo (Beta Build)<br>Game by Orsoniks<br>Ported by That Milkdud</div></div>
+<script>
+  // Demo copy of the single-file build (400 MB), stored in demo/parts/.
+  // GitHub blocks files over 100 MB, so the HTML file is split into 5 parts.
+  // sw.js joins the parts and serves the result at demo.html in this folder.
+  var loading = document.querySelector("#loading");
+  var frame = document.querySelector("#frame");
+  var fill = document.querySelector("#fill");
+  function fail(message) { document.querySelector("#error").textContent = "Could not load the demo.\n" + message; }
+
+  var channel = new BroadcastChannel("casualties-demo-load");
+  channel.onmessage = function (event) {
+    if (event.data && event.data.error) fail(event.data.error);
+    else if (event.data && event.data.size) fill.style.width = Math.min(100, 100 * event.data.loaded / event.data.size) + "%";
+  };
+
+  frame.onload = function () {
+    loading.style.opacity = 0;
+    setTimeout(function () { loading.remove(); frame.focus(); }, 600);
+  };
+
+  if (!("serviceWorker" in navigator)) {
+    fail("This browser does not support service workers, or the page is not on http/https.");
+  } else {
+    navigator.serviceWorker.register("sw.js", { scope: "./" }).then(function () {
+      return navigator.serviceWorker.ready;
+    }).then(function () {
+      frame.src = "demo.html";
+    }).catch(function (error) {
+      fail(error.message || String(error));
+    });
+  }
+</script>
+</body>
+</html>

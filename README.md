@@ -8,6 +8,10 @@ Your captors send you into a hostile alien cave to find lost cargo.
 You must explore, loot, craft, and keep your body alive while you go deeper.
 
 > **Play online:** https://iordbeerus.github.io/casualties-unknown-webport/
+>
+> **Demo (Beta Build):** https://iordbeerus.github.io/casualties-unknown-webport/demo/
+>
+> **Single-file page:** [`casualties-unknown.html`](casualties-unknown.html) — one HTML file you can save and open.
 
 This repo is an unofficial WebGL port of the game. It runs in a web browser and needs no install.
 
@@ -75,6 +79,8 @@ The game is a Unity WebGL build.
 | `Build/WebGLBuild.data.parts.json` | List of the data parts and the total size |
 | `Build/WebGLBuild.loader.js`, `Build/WebGLBuild.framework.js` | The Unity loader and support code |
 | `TemplateData/` | Loading images and the icon |
+| `casualties-unknown.html` | Single-file page. It has the page code inside and loads the game files from this repo |
+| `demo/index.html`, `demo/parts/`, `demo/parts.json` | Launcher for the demo copy (Beta Build). It joins the 5 parts into one page and shows it |
 
 ### Why the data file is split
 
@@ -85,6 +91,13 @@ So the data file is split into 3 parts under 80 MB each.
 The loading bar counts the bytes of all parts together.
 
 If you change the game build, run `split -b 80M -d -a 1 Build/WebGLBuild.data Build/WebGLBuild.data.part`, then update `Build/WebGLBuild.data.parts.json` and keep `index.html` in sync.
+
+### Demo copy (Beta Build)
+
+The demo is one self-contained HTML file of 400 MB, from `CasualtiesUnknown-SingleFile (Beta Build Fixed).html`.
+It is too big for one GitHub file, so it is split into 5 parts under 80 MB in `demo/parts/`.
+The page `demo/index.html` joins the parts in your browser and shows the result.
+The first load takes longer than the main game because it downloads 400 MB.
 
 ### Run it on your computer
 
