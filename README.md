@@ -15,6 +15,10 @@ You must explore, loot, craft, and keep your body alive while you go deeper.
 >
 > **Demo single-file page:** [`casualties-unknown-v5.1-demo.html`](casualties-unknown-v5.1-demo.html) — the same idea for the demo copy.
 
+Both single-file pages load the game files from this repo on GitHub Pages, so they need an internet connection.
+
+**On a Chromebook:** HTML files opened from the Google Drive folder often do not run. Google Drive also shows HTML as text. Use the online links above in Chrome instead. If you want the file, first copy it to **Files → Downloads** (or use **Download** in Google Drive), then open it from there.
+
 This repo is an unofficial WebGL port of the game. It runs in a web browser and needs no install.
 
 ## Credits

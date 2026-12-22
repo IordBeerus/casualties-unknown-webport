@@ -37,7 +37,7 @@
   var loading = document.querySelector("#loading");
   var frame = document.querySelector("#frame");
   var fill = document.querySelector("#fill");
-  function fail(message) { document.querySelector("#status").style.display = "none"; document.querySelector("#error").textContent = "Could not load the demo.\n" + message; }
+  function fail(message) { document.querySelector("#status").style.display = "none"; document.querySelector("#error").textContent = "Could not load the demo.\n" + message + "\nIf the page was opened from Google Drive on a Chromebook, play online instead:\n" + BASE + "demo/"; }
 
   // Change 1: the demo's Unity loader does new URL("StreamingAssets", document.URL). That fails with a blob URL.
   // Swap that unused value for an absolute URL of the same length, so the text can be patched in place.

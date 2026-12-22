@@ -36,7 +36,7 @@
     productName: "CasualtiesUnknown",
     productVersion: "1.0",
   };
-  function fail(message) { document.querySelector("#error").textContent = "Could not load the game.\n" + message; }
+  function fail(message) { document.querySelector("#error").textContent = "Could not load the game.\n" + message + "\nIf the page was opened from Google Drive on a Chromebook, play online instead:\n" + BASE; }
 
   // GitHub Pages can not serve Git LFS files, and it rejects files over 100 MB.
   // The data file is split into parts listed in Build/WebGLBuild.data.parts.json.
