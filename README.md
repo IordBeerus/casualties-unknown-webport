@@ -14,10 +14,15 @@ You must explore, loot, craft, and keep your body alive while you go deeper.
 > **Single-file page:** [`casualties-unknown.html`](casualties-unknown.html) — one HTML file you can save and open.
 >
 > **Demo single-file page:** [`casualties-unknown-v5.1-demo.html`](casualties-unknown-v5.1-demo.html) — the same idea for the demo copy.
+>
+> **Offline download, main game:** [`casualties-unknown-offline.html`](https://github.com/IordBeerus/casualties-unknown-webport/releases/download/offline-1/casualties-unknown-offline.html) (385 MB) — the whole main game in one HTML file. Needs no internet.
+>
+> **Offline download, demo:** [`casualties-unknown-v5.1-demo-offline.html`](https://github.com/IordBeerus/casualties-unknown-webport/releases/download/offline-1/casualties-unknown-v5.1-demo-offline.html) (402 MB) — the whole demo in one HTML file. Needs no internet.
 
-Both single-file pages load the game files from this repo on GitHub Pages, so they need an internet connection.
+The small single-file pages load the game files from this repo on GitHub Pages, so they need an internet connection.
+The offline downloads have every game file inside the HTML, so they run with no internet connection. Download the file, then open it from your Downloads folder.
 
-**On a Chromebook:** HTML files opened from the Google Drive folder often do not run. Google Drive also shows HTML as text. Use the online links above in Chrome instead. If you want the file, first copy it to **Files → Downloads** (or use **Download** in Google Drive), then open it from there.
+**On a Chromebook:** HTML files opened from the Google Drive folder often do not run. Google Drive also shows HTML as text. Use the online links above in Chrome, or download an offline file to **Files → Downloads** and open it from there.
 
 This repo is an unofficial WebGL port of the game. It runs in a web browser and needs no install.
 
@@ -88,6 +93,13 @@ The game is a Unity WebGL build.
 | `casualties-unknown.html` | Single-file page. It has the page code inside and loads the game files from this repo |
 | `casualties-unknown-v5.1-demo.html` | Single-file page for the demo. It joins the demo parts from this repo and runs the demo |
 | `demo/index.html`, `demo/parts/`, `demo/parts.json` | Launcher for the demo copy (Beta Build). It joins the 5 parts into one page and shows it |
+
+### Offline single-file downloads
+
+The main game offline file and the demo offline file contain the entire game in one HTML file each.
+They are on the [Releases page](https://github.com/IordBeerus/casualties-unknown-webport/releases/tag/offline-1), because GitHub blocks a single repo file over 100 MB, and release files can be larger.
+The main game offline file is built from the files in `Build/` and `TemplateData/`.
+The demo offline file is built from `demo/parts/`, with the full-window change added.
 
 ### Why the data file is split
 
