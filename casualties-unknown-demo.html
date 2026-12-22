@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casualties Unknown - Demo (Beta Build)</title>
+<link rel="icon" href="https://iordbeerus.github.io/casualties-unknown-webport/TemplateData/favicon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #000; display: none; }
+  #loading { position: fixed; inset: 0; z-index: 1; background: #000 url(https://iordbeerus.github.io/casualties-unknown-webport/TemplateData/loading.jpg) center / cover no-repeat; color: #fff; font-family: monospace; transition: opacity .6s; }
+  @media (orientation: portrait) { #loading { background-image: url(https://iordbeerus.github.io/casualties-unknown-webport/TemplateData/loading-tall.jpg); } }
+  #badge { position: absolute; left: 12px; top: 10px; padding: 2px 8px; border: 2px solid #fff; background: #000a; font: bold 14px monospace; letter-spacing: 2px; text-shadow: 1px 1px 2px #000; }
+  #credit { position: absolute; right: 12px; top: 10px; font: 14px monospace; text-align: right; text-shadow: 1px 1px 2px #000; }
+  #status { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(5% + 30px); width: max-content; max-width: 80%; padding: 6px 14px; background: #000a; text-align: center; text-shadow: 1px 1px 2px #000; }
+  #status p { margin: 0 0 6px; font: 14px monospace; }
+  #status small { display: block; color: #e6e6e6; font: 12px monospace; }
+  #bar { position: absolute; left: 20%; right: 20%; bottom: 5%; height: 10px; box-sizing: content-box; border: 2px solid #fff; padding: 2px; background: #000a; }
+  #fill { height: 100%; width: 0; background: #fff; transition: width .25s ease; }
+  #error { position: absolute; left: 0; right: 0; bottom: calc(5% + 90px); font: 16px monospace; text-align: center; white-space: pre-wrap; text-shadow: 1px 1px 2px #000; }
+</style>
+</head>
+<body>
+<iframe id="frame" title="Casualties Unknown demo" allow="fullscreen; autoplay" allowfullscreen></iframe>
+<div id="loading">
+  <div id="badge">DEMO &mdash; BETA BUILD</div>
+  <div id="credit">Game by Orsoniks<br>Ported by That Milkdud</div>
+  <div id="status"><p>Loading the demo...</p><small>This downloads 400 MB. The first load takes a little while.</small></div>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="error"></div>
+</div>
+<script>
+  // Single-file page for the demo copy (Beta Build). Save this file and open it.
+  // The demo HTML (400 MB) stays in the public GitHub repo as 5 split parts.
+  // This page joins the parts in the browser and shows the result in the frame.
+  var BASE = "https://iordbeerus.github.io/casualties-unknown-webport/";
+  var loading = document.querySelector("#loading");
+  var frame = document.querySelector("#frame");
+  var fill = document.querySelector("#fill");
+  function fail(message) { document.querySelector("#error").textContent = "Could not load the demo.\n" + message; }
+
+  // The demo's Unity loader does new URL("StreamingAssets", document.URL). That fails with a blob URL.
+  // Swap that unused value for an absolute URL of the same length, so the text can be patched in place.
+  var OLD = 'streamingAssetsUrl: "StreamingAssets"';
+  var NEW = 'streamingAssetsUrl: "https://ab.io/a"';
+
+  function bytesOf(text) {
+    var out = new Uint8Array(text.length);
+    for (var i = 0; i < text.length; i++) out[i] = text.charCodeAt(i);
+    return out;
+  }
+  function findBytes(hay, needle) {
+    outer: for (var i = 0; i <= hay.length - needle.length; i++) {
+      for (var j = 0; j < needle.length; j++) if (hay[i + j] !== needle[j]) continue outer;
+      return i;
+    }
+    return -1;
+  }
+
+  (async function () {
+    try {
+      if (!window.fetch || !window.Blob) throw new Error("This browser is too old.");
+      if (OLD.length !== NEW.length) throw new Error("Patch length mismatch.");
+      var infoRes = await fetch(BASE + "demo/parts.json", { cache: "no-store" });
+      if (!infoRes.ok) throw new Error("Could not read the parts list (HTTP " + infoRes.status + ").");
+      var info = await infoRes.json();
+      var oldBytes = bytesOf(OLD);
+      var newBytes = bytesOf(NEW);
+      var blobs = [];
+      var loaded = 0;
+      var patched = false;
+      for (var i = 0; i < info.parts.length; i++) {
+        var url = BASE + info.parts[i];
+        var res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("Could not load " + url + " (HTTP " + res.status + ").");
+        var reader = res.body.getReader();
+        var chunks = [];
+        for (;;) {
+          var r = await reader.read();
+          if (r.done) break;
+          chunks.push(r.value);
+          loaded += r.value.length;
+          fill.style.width = Math.min(100, 100 * loaded / info.size) + "%";
+        }
+        var part = await new Blob(chunks).arrayBuffer();
+        chunks = null;
+        if (!patched) {
+          var view = new Uint8Array(part);
+          var at = findBytes(view, oldBytes);
+          if (at >= 0) {
+            view.set(newBytes, at);
+            patched = true;
+          }
+        }
+        blobs.push(new Blob([part], { type: "text/html" }));
+        part = null;
+      }
+      if (!patched) throw new Error("Could not prepare the demo file.");
+      var blobUrl = URL.createObjectURL(new Blob(blobs, { type: "text/html" }));
+      frame.onload = function () {
+        loading.style.opacity = 0;
+        setTimeout(function () { loading.remove(); frame.focus(); }, 600);
+      };
+      frame.style.display = "block";
+      frame.src = blobUrl;
+    } catch (error) {
+      fail(error.message || String(error));
+    }
+  })();
+</script>
+</body>
+</html>

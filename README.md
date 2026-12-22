@@ -12,6 +12,8 @@ You must explore, loot, craft, and keep your body alive while you go deeper.
 > **Demo (Beta Build):** https://iordbeerus.github.io/casualties-unknown-webport/demo/
 >
 > **Single-file page:** [`casualties-unknown.html`](casualties-unknown.html) — one HTML file you can save and open.
+>
+> **Demo single-file page:** [`casualties-unknown-demo.html`](casualties-unknown-demo.html) — the same idea for the demo copy.
 
 This repo is an unofficial WebGL port of the game. It runs in a web browser and needs no install.
 
@@ -80,6 +82,7 @@ The game is a Unity WebGL build.
 | `Build/WebGLBuild.loader.js`, `Build/WebGLBuild.framework.js` | The Unity loader and support code |
 | `TemplateData/` | Loading images and the icon |
 | `casualties-unknown.html` | Single-file page. It has the page code inside and loads the game files from this repo |
+| `casualties-unknown-demo.html` | Single-file page for the demo. It joins the demo parts from this repo and runs the demo |
 | `demo/index.html`, `demo/parts/`, `demo/parts.json` | Launcher for the demo copy (Beta Build). It joins the 5 parts into one page and shows it |
 
 ### Why the data file is split
